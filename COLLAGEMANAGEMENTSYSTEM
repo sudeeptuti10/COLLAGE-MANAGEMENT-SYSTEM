@@ -1,0 +1,312 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+
+class Department {
+protected:
+    string deptName, className, section;
+
+public:
+    void setDetails() {
+        cout << "Enter Department Name : ";
+        cin >> deptName;
+
+        cout << "Enter Class: ";
+        cin >> className;
+
+        cout << "Enter Section: ";
+        cin >> section;
+    }
+
+    string getDeptName() {
+        return deptName;
+    }
+
+    void displayBasicDetails() {
+        cout << "Department: " << deptName << endl;
+        cout << "Class: " << className << endl;
+        cout << "Section: " << section << endl;
+    }
+};
+
+
+class Student : public Department {
+private:
+    string name[100];
+    bool attendance[100][30];
+    string date[30];
+
+    string subject[10];
+    int marks[100][10];
+
+    int totalSubjects = 0;
+    int totalStudents = 0;
+    int currentDay = 0;
+
+public:
+    void addStudents() {
+        cout << "Enter number of students: ";
+        cin >> totalStudents;
+
+        if (totalStudents > 100) totalStudents = 100;
+
+        for (int i = 0; i < totalStudents; i++) {
+            cout << "Enter name of student " << i + 1 << ": ";
+            cin >> name[i];
+        }
+
+        cout << "Enter number of subjects: ";
+        cin >> totalSubjects;
+
+        if (totalSubjects > 10) totalSubjects = 10;
+
+        for (int i = 0; i < totalSubjects; i++) {
+            cout << "Enter subject " << i + 1 << ": ";
+            cin >> subject[i];
+        }
+        
+        
+        
+        for (int i = 0; i < totalStudents; i++) {
+            for (int j = 0; j < totalSubjects; j++) {
+                marks[i][j] = 0;
+            }
+        }
+
+
+        currentDay = 0;
+        cout << "Student & subject data saved." <<endl;
+    }
+
+    void addMarks() {
+        if (totalStudents == 0) {
+            cout << "Add students first!" <<endl;
+            return;
+        }
+
+        for (int i = 0; i < totalStudents; i++) {
+            cout << "Student: " << name[i] << endl;
+
+            for (int j = 0; j < totalSubjects; j++) {
+                cout << subject[j] << ": ";
+                cin >> marks[i][j];
+            }
+        }
+    }
+
+    void showMarks() {
+        for (int i = 0; i < totalStudents; i++) {
+            cout << name[i] << ":" <<endl;
+
+            for (int j = 0; j < totalSubjects; j++) {
+                cout << subject[j] << " = " << marks[i][j] << endl;
+            }
+        }
+    }
+
+    void calculateResult() {
+        for (int i = 0; i < totalStudents; i++) {
+            int total = 0;
+
+            for (int j = 0; j < totalSubjects; j++) {
+                total = total+ marks[i][j];
+            }
+
+            float percentage = (totalSubjects > 0) ? total / (float)totalSubjects : 0;
+            float cgpa = percentage / 9.5;
+
+            cout << "\nStudent: " << name[i] << endl;
+            cout << "Total Marks: " << total << endl;
+            cout << "Percentage: " << percentage << "%" << endl;
+            cout << "CGPA: " << cgpa << endl;
+        }
+    }
+
+    void markAttendance() {
+        if (totalStudents == 0) {
+            cout << "No students! Add students first" <<endl;
+            return;
+        }
+
+        int present = 0, absent = 0;
+
+        cout << "Enter date (DD-MM-YYYY): ";
+        cin >> date[currentDay];
+
+        for (int i = 0; i < totalStudents; i++) {
+            int ch;
+            cout << name[i] << " (1=Present, 0=Absent): ";
+            cin >> ch;
+
+            attendance[i][currentDay] = ch;
+
+            if (ch == 1) present++;
+            else absent++;
+        }
+
+        cout << "Present: " << present << " | Absent: " << absent << endl;
+
+        currentDay++;
+    }
+
+    void showAttendanceByDate() {
+        if (currentDay == 0) {
+            cout << "No attendance data!" <<endl;;
+            return;
+        }
+
+        string d;
+        cout << "Enter date: ";
+        cin >> d;
+
+        int index = -1;
+
+        for (int i = 0; i < currentDay; i++) {
+            if (date[i] == d) {
+                index = i;
+                break;
+            }
+        }
+
+        if (index == -1) {
+            cout << "No record found!" <<endl;;
+            return;
+        }
+
+        int present = 0, absent = 0;
+
+        for (int i = 0; i < totalStudents; i++) {
+            if (attendance[i][index]) {
+                cout << name[i] << " - Present" <<endl;;
+                present++;
+            } else {
+                cout << name[i] << " - Absent" <<endl;;
+                absent++;
+            }
+        }
+
+        cout << "Present: " << present << " | Absent: " << absent << endl;
+    }
+
+    
+    void displayCompleteDetails() {
+        displayBasicDetails();
+
+        cout << "Total Students: " << totalStudents << endl;
+        cout << "--- Student Summary Details ---" <<endl;;
+
+        for (int i = 0; i < totalStudents; i++) {
+            cout << "Student: " << name[i] << endl;
+
+            int present = 0;
+            for (int d = 0; d < currentDay; d++) {
+                if (attendance[i][d]) present++;
+            }
+
+            int totalDays = currentDay;
+            int absent = totalDays - present;
+
+            cout << "Total Days: " << totalDays << endl;
+            cout << "Present: " << present << endl;
+            cout << "Absent: " << absent << endl;
+
+            int total = 0;
+            for (int j = 0; j < totalSubjects; j++) {
+                total += marks[i][j];
+            }
+
+            float percentage = (totalSubjects > 0) ? total / (float)totalSubjects : 0;
+            float cgpa = percentage / 9.5;
+
+            cout << "Total Marks: " << total << endl;
+            cout << "Percentage: " << percentage << "%" << endl;
+            cout << "CGPA: " << cgpa << endl;
+        }
+    }
+};
+
+
+int main() {
+    Student dept[10];
+    int totalDept = 0;
+
+    cout << "<<<<<< Create the Class >>>>>>" << endl;
+    dept[totalDept].setDetails();
+    dept[totalDept].addStudents();
+    totalDept++;
+
+    int choice;
+
+    do {
+        cout << "<<<<<< College Management Menu >>>>>>" << endl; 
+        cout << "1. Add New Department" << endl;
+        cout << "2. Select Department" << endl;
+        cout << "0. Exit" << endl;
+        cout << "Enter your choice:";
+        cin >> choice;
+
+        switch (choice) {
+
+        case 1:
+            if (totalDept < 10) {
+                dept[totalDept].setDetails();
+                dept[totalDept].addStudents();
+                totalDept++;
+            } else {
+                cout << "Max departments reached!" <<endl;;
+            }
+            break;
+
+        case 2: {
+            string searchDept;
+            cout << "Enter Department Name: ";
+            cin >> searchDept;
+
+            int found = -1;
+
+            for (int i = 0; i < totalDept; i++) {
+                if (dept[i].getDeptName() == searchDept) {
+                    found = i;
+                    break;
+                }
+            }
+
+            if (found == -1) {
+                cout << "Department not found!" <<endl;;
+                break;
+            }
+
+            int subChoice;
+            do {
+                cout << "<<<<<< Department Menu >>>>>>" <<endl;;
+                cout << "1. Mark Attendance" <<endl;;
+                cout << "2. Show Attendance" <<endl;;
+                cout << "3. Add Marks" <<endl;;
+                cout << "4. Show Marks" <<endl;;
+                cout << "5. Calculate Result" <<endl;;
+                cout << "6. Display Full Details" <<endl;;
+                cout << "0. Back" <<endl;;
+                cout << "Enter your choice:";
+                cin >> subChoice;
+
+                switch (subChoice) {
+                    case 1: dept[found].markAttendance(); break;
+                    case 2: dept[found].showAttendanceByDate(); break;
+                    case 3: dept[found].addMarks(); break;
+                    case 4: dept[found].showMarks(); break;
+                    case 5: dept[found].calculateResult(); break;
+                    case 6: dept[found].displayCompleteDetails(); break;
+                }
+
+            } while (subChoice != 0);
+
+            break;
+        }
+
+        }
+
+    } while (choice != 0);
+
+    return 0;
+}
